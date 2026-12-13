@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar CBQN do fonte
+        run: |
+          git clone --depth 1 https://github.com/dzaima/CBQN /tmp/CBQN
+          cd /tmp/CBQN
+          git submodule update --init --depth 1
+          make CC=gcc FFI=0 REPLXX=0 notui=1
+          mkdir -p "$HOME/cbqn-ara381"
+          cp BQN "$HOME/cbqn-ara381/BQN"
+      - name: Testes
+        run: |
+          chmod +x bin/ara381
+          make test
+      - name: Versão e demo
+        run: |
+          ./bin/ara381 --version
+          ./bin/ara381 demo
+      - name: grafico.svg e logo.svg determinísticos
+        run: |
+          make grafico
+          make logo
+          git diff --exit-code assets/grafico.svg assets/logo.svg
