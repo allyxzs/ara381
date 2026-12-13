@@ -1,0 +1,2 @@
+*.bqn linguist-detectable=true linguist-language=BQN
+assets/*.svg linguist-detectable=false
