@@ -1,0 +1,36 @@
+#!/bin/sh
+# Lançador do ARA 381 — Teoria dos grafos aleatórios em BQN.
+# Acha o interpretador BQN (CBQN) em $BQN, ~/cbqn-ara381/BQN
+# (compilado do fonte, sem instalar nada no sistema) ou no PATH.
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$DIR" || exit 1
+if [ -z "${PATH:-}" ]; then
+  PATH="/usr/local/bin:/usr/bin:/bin"
+  export PATH
+fi
+if [ -z "${HOME:-}" ]; then
+  HOME=$(getent passwd "$(id -u)" 2>/dev/null | cut -d: -f6)
+  export HOME
+fi
+BQN_BIN=""
+if [ -n "${BQN:-}" ] && [ -x "$BQN" ]; then
+  BQN_BIN="$BQN"
+elif [ -x "$HOME/cbqn-ara381/BQN" ]; then
+  BQN_BIN="$HOME/cbqn-ara381/BQN"
+elif [ -x "$DIR/../../cbqn-ara381/BQN" ]; then
+  # projeto em ~/workspace/ara381 e toolchain em ~/cbqn-ara381,
+  # mesmo sem $HOME no ambiente (env -i)
+  BQN_BIN="$DIR/../../cbqn-ara381/BQN"
+elif command -v bqn >/dev/null 2>&1; then
+  BQN_BIN="bqn"
+elif command -v BQN >/dev/null 2>&1; then
+  BQN_BIN="BQN"
+fi
+if [ -z "$BQN_BIN" ]; then
+  echo "Erro: BQN (CBQN) não encontrado (procurei \$BQN, ~/cbqn-ara381 e PATH)." >&2
+  echo "Compile do fonte: git clone https://github.com/dzaima/CBQN" >&2
+  echo "  cd CBQN && make CC=gcc FFI=0 REPLXX=0" >&2
+  echo "e copie o binário BQN para ~/cbqn-ara381/ ou aponte \$BQN." >&2
+  exit 1
+fi
+exec "$BQN_BIN" src/Main.bqn "$@"
